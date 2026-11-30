@@ -17,13 +17,29 @@
          (timezoneworld_info hooks/head-end.html), so this would double it;
        - the site sets params.adsenseLoader = false (per-site opt-out);
        - a category/tag term page lists fewer than 3 pages (thin-content exposure;
-         "Low value content" is this account's recorded denial reason). */ -}}
+         "Low value content" is this account's recorded denial reason).
+
+     TH-2.7 step 4 (2026-11-29, Bill's yes): a site that sets
+     params.adsenseLoadOnWindowLoad = true gets the same script ONCE, added after the window
+     `load` event, in place of the async tag. Why: an async adsbygoogle.js, often already in
+     the browser's cache, can run before the theme stylesheet arrives; it lays the page out
+     unstyled, and the stylesheet's arrival is then one large layout shift (lab, stylesheet
+     held back 3 s: 0.4855 on an oraclescripts post, 1.0 on its homepage; none with the script
+     on `load`). The in-body units' `(adsbygoogle = window.adsbygoogle || []).push({})` calls
+     queue until the script arrives. Cost: ads start about one page-load later.
+     Opt-in, so every other site's output is byte-identical; oraclescripts first. With the
+     param set, the adsense-body shortcode must not load the script itself (the theme
+     fallback checks the param; a site's own copy drops its tag). */ -}}
 {{- $client := "ca-pub-1012089347386563" -}}
 {{- $on := and (not (in (slice "review" "development") hugo.Environment)) (not site.Params.adsenseID) (ne site.Params.adsenseLoader false) -}}
 {{- if and $on (eq .Kind "term") (lt (len .Pages) 3) -}}
   {{- $on = false -}}
 {{- end -}}
-{{- if $on }}
+{{- if and $on site.Params.adsenseLoadOnWindowLoad }}
+<script>
+(function(){function l(){if(window.__adsbygoogleLoader)return;window.__adsbygoogleLoader=1;var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $client }}";document.head.appendChild(s)}if(document.readyState==="complete"){l()}else{window.addEventListener("load",l,{once:true})}})();
+</script>
+{{- else if $on }}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $client }}"
      crossorigin="anonymous"></script>
 {{- end -}}
