@@ -23,9 +23,14 @@
      row; do not read this guard as fleet-wide coverage. */ -}}
 {{- $client := site.Params.adsense.client | default "" -}}
 {{- $slot := site.Params.adsense.bodySlot | default "" -}}
+{{- /* TH-2.7 step 4 (2026-11-29): with params.adsenseLoadOnWindowLoad the head loader
+     (partials/adsense-loader.html) adds the script once, after window load; a second tag here
+     would load it early again. Unset: this file's output is unchanged. */ -}}
 {{- if and $client $slot (ne hugo.Environment "review") -}}
+{{- if not site.Params.adsenseLoadOnWindowLoad -}}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $client }}"
      crossorigin="anonymous"></script>
+{{- end }}
 <ins class="adsbygoogle"
      style="display:block; text-align:center;"
      data-ad-layout="in-article"
