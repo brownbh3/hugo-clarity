@@ -180,9 +180,7 @@
           border: none
           border-radius: 0.25rem
       & ~ .nav_brand
-        padding-right: 3rem
-        img
-          max-width: unquote("min(15rem, 100%)")   // the theme's cap; never under the icon on a narrow phone (LibSass: unquote)
+        padding-right: 3rem    // keeps the logo clear of the icon; the logo's own size rules stay the site's (Gus, task-1074)
 
 .content, .footer
   padding: 1.5rem
