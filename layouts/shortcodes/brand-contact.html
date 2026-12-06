@@ -1,0 +1,47 @@
+{{- /* brand-contact (PU-6.8, Bill 4 Dec 2026: "Rule first, then rewrite").
+       Prints one contact value of a brand from its record: hugo.Data.brands[slug], the
+       site's data/brands.json exported from org.db, the same entry brand-box reads. A
+       post never types a brand's email, phone or home page (content_lint
+       BRAND_CONTACT_TYPED); it names the brand and this prints the current value.
+
+         {{< brand-contact field="phone" >}}                  brand from front matter `brand:`
+         {{< brand-contact field="email" slug="lands-end" >}} a second brand in the same post
+         {{< brand-contact field="url" text="its catalog page" >}}
+
+       field: email (mailto link) | phone (tel link, shown NNN-NNN-NNNN) | address | url.
+       url links the brand's name (or `text`) through the same three sources brand-box's
+       CTA uses: the AF-1 resolver, then affiliate_url, both only on a site with
+       params.affiliate; otherwise the plain canonical url.
+       Nothing is printed when the brand or the value is missing, only an HTML comment, so
+       a page never shows a stale or empty contact. */ -}}
+{{- $slug := .Get "slug" | default .Page.Params.brand -}}
+{{- $field := .Get "field" | default "url" -}}
+{{- $b := false -}}
+{{- if and $slug hugo.Data.brands }}{{ $b = index hugo.Data.brands $slug }}{{ end -}}
+{{- if not $b -}}
+<!-- brand-contact: no data for slug "{{ $slug }}" -->
+{{- else if eq $field "email" -}}
+  {{- with $b.contact_email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ else }}<!-- brand-contact: {{ $slug }} has no email -->{{ end -}}
+{{- else if eq $field "phone" -}}
+  {{- $d := replaceRE `\D` "" (string ($b.contact_phone | default "")) -}}
+  {{- if gt (len $d) 10 }}{{ $d = substr $d (sub (len $d) 10) }}{{ end -}}
+  {{- if eq (len $d) 10 -}}
+    {{- $shown := printf "%s-%s-%s" (substr $d 0 3) (substr $d 3 3) (substr $d 6 4) -}}
+    <a href="tel:+1{{ $d }}">{{ $shown }}</a>
+  {{- else }}<!-- brand-contact: {{ $slug }} has no usable phone -->{{ end -}}
+{{- else if eq $field "address" -}}
+  {{- with $b.contact_address }}{{ . }}{{ else }}<!-- brand-contact: {{ $slug }} has no address -->{{ end -}}
+{{- else if eq $field "url" -}}
+  {{- $text := .Get "text" | default $b.name -}}
+  {{- $aff := false -}}
+  {{- if hugo.Data.affiliates }}{{ $aff = index hugo.Data.affiliates $slug }}{{ end -}}
+  {{- if and $aff site.Params.affiliate -}}
+    <a href="{{ (replace $aff.url "__SLUG__" .Page.File.ContentBaseName) | safeURL }}" target="_blank" rel="{{ $aff.rel | default "sponsored noopener" }}">{{ $text }}</a>
+  {{- else if and $b.affiliate_url site.Params.affiliate -}}
+    <a href="{{ $b.affiliate_url }}" target="_blank" rel="sponsored noopener">{{ $text }}</a>
+  {{- else -}}
+    {{- with $b.url }}<a href="{{ . }}" rel="noopener">{{ $text }}</a>{{ else }}<!-- brand-contact: {{ $slug }} has no url -->{{ end -}}
+  {{- end -}}
+{{- else -}}
+<!-- brand-contact: unknown field "{{ $field }}" (email, phone, address, url) -->
+{{- end -}}
