@@ -15,7 +15,7 @@
   `affiliate: true` so the page-level disclosure gate (qa_check G-suite) is satisfied.
 */ -}}
 {{- $cat := .Get "category" -}}
-{{- $data := index site.Data.books $cat -}}
+{{- $data := index hugo.Data.books $cat -}}
 {{- /* fleet-default tag (one Associates account); per-site override via params.amazonTag */ -}}
 {{- $tag := site.Params.amazonTag | default "harmanresea0c-20" -}}
 {{- if $data -}}
