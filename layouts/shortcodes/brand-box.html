@@ -9,7 +9,7 @@
 {{- if not (.Page.Scratch.Get "brandbox_css") -}}
 <style>
 .brand-box{border:1px solid #e2e2e2;border-left-width:4px;border-radius:8px;margin:1.25rem 0;display:flex;align-items:stretch;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
-.brand-box__logo{flex:0 0 150px;width:150px;height:auto;min-height:150px;contain:size;margin:0;object-fit:contain;background:#fff;border-right:1px solid #eee;padding:.7rem;box-sizing:border-box}
+.brand-box__logo{flex:0 0 150px;width:150px;margin:0;object-fit:contain;background:#fff;border-right:1px solid #eee;padding:.7rem;box-sizing:border-box}
 .brand-box__body{flex:1 1 auto;min-width:0;padding:.8rem 1rem;align-self:center}
 .brand-box__name{font-weight:700;font-size:1.05rem;margin:0 0 .2rem}
 .brand-box__name a{color:var(--theme,#2b6cb0)}
@@ -24,7 +24,7 @@
 .brand-box--hosting_provider{border-left-color:#c05621}
 .brand-box--isp_broadband{border-left-color:#319795}
 .brand-box--vpn{border-left-color:#4f46e5}
-@media(max-width:560px){.brand-box{flex-direction:column}.brand-box__logo{flex-basis:auto;width:100%;height:72px;min-height:0;border-right:none;border-bottom:1px solid #eee}.brand-box__cta{flex-basis:auto;padding:.65rem;width:100%;white-space:nowrap}}
+@media(max-width:560px){.brand-box{flex-direction:column}.brand-box__logo{flex-basis:auto;width:100%;height:72px;border-right:none;border-bottom:1px solid #eee}.brand-box__cta{flex-basis:auto;padding:.65rem;width:100%;white-space:nowrap}}
 </style>
 {{- .Page.Scratch.Set "brandbox_css" true -}}
 {{- end -}}
