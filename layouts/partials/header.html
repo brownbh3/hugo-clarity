@@ -3,6 +3,21 @@
 {{ $logo := $params.logo }}
 <header class="nav_header" >
   <nav class="nav">
+    {{- /* TH-2.2/TH-2.3 (task-0486): on a phone the sidebar, and with it the only search box, renders after all
+       the content. A search icon in the header bar opens a field under the bar (details/summary, no script)
+       that sends ?query= to the site's search page, which searches from the query alone (search.js
+       passiveSearch). Phone widths only (below the single-column breakpoint), so desktop and tablet are
+       unchanged. Before the logo so the logo can make room. A site whose phone logo is too wide to leave room
+       (paradiselax's 20rem banner) sets params mobileHeaderSearch = false (task-0489). */}}
+    {{- if and site.Params.enableSearch (ne site.Params.mobileHeaderSearch false) (site.GetPage "/search") }}
+    {{- $ph := T "search_field_placeholder" }}
+    <details class="nav_search">
+      <summary title='{{ $ph }}' aria-label='{{ $ph }}'>{{ partial "sprite" (dict "icon" "nav-search") }}</summary>
+      <form class="nav_search_form" action='{{ absLangURL "search/" }}' method="get" role="search">
+        <input type="search" name="query" class="form_field" placeholder='{{ $ph }}' aria-label='{{ $ph }}' required>
+      </form>
+    </details>
+    {{- end }}
     {{- if $centerLogo }}
       {{- partialCached "logo" (dict "logo" $logo "class" "nav_hide") }}
     {{- else }}

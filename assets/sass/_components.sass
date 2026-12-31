@@ -137,6 +137,50 @@
       display: none
   &_close
     display: none
+  // TH-2.2/TH-2.3 (task-0486): the phone search icon, just left of the menu button (which sits 3.5rem from the
+  // header's right edge), and its field, a full-width panel under the bar. Both are positioned against the fixed
+  // header (the details element itself is static), so opening it overlays the page and moves nothing. The logo
+  // gets 3rem of padding on the right so a long logo never runs under the icon; the menu button does not move
+  // (it hangs off the logo's padding box).
+  &_search
+    display: none
+    @media screen and (max-width: $single-column-breakpoint)
+      display: block
+      height: 0          // its children are all positioned: it takes no room in the bar
+      summary
+        list-style: none
+        position: absolute
+        right: 3.5rem
+        top: 0
+        bottom: 0
+        width: 3rem
+        display: flex
+        justify-content: center
+        align-items: center
+        cursor: pointer
+        z-index: 1000
+        &::-webkit-details-marker
+          display: none
+      svg
+        width: 1.25rem
+        height: 1.25rem
+        fill: var(--light)
+      &_form
+        position: absolute
+        top: 100%
+        left: 0
+        right: 0
+        padding: 0.75rem 1.5rem
+        background-color: $bg
+        z-index: 1000
+        input
+          width: 100%
+          font-size: 1rem
+          padding: 0.5rem 0.75rem
+          border: none
+          border-radius: 0.25rem
+      & ~ .nav_brand
+        padding-right: 3rem    // keeps the logo clear of the icon; the logo's own size rules stay the site's (Gus, task-1074)
 
 .content, .footer
   padding: 1.5rem
